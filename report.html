@@ -3,32 +3,32 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>工廠現場報工系統</title>
+  <title>工廠現場報工</title>
   <style>
     * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    body { margin: 0; padding: 16px; background: #f0f2f5; color: #1d1d1f; }
-    .container { max-width: 480px; margin: 0 auto; }
-    h1 { text-align: center; font-size: 22px; margin-bottom: 16px; }
-    .card { background: #fff; border-radius: 12px; padding: 18px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
-    .input-group { margin-bottom: 14px; }
-    label { display: block; font-weight: 700; margin-bottom: 6px; font-size: 15px; }
-    input, select { width: 100%; padding: 12px; border: 1px solid #d2d2d7; border-radius: 8px; font-size: 16px; background: #fff; }
-    .row { display: flex; gap: 12px; }
-    .row > div { flex: 1; }
-    .btn-submit { width: 100%; background: #1e8e3e; color: #fff; border: none; padding: 14px; border-radius: 10px; font-size: 17px; font-weight: 700; cursor: pointer; margin-top: 6px; }
-    .btn-submit:disabled { background: #999; }
+    body { margin: 0; padding: 16px; background: #f3f4f6; color: #111827; }
+    .wrap { max-width: 480px; margin: 0 auto; }
+    h1 { font-size: 22px; text-align: center; margin: 8px 0 16px; }
+    .card { background: #fff; border-radius: 12px; padding: 18px; box-shadow: 0 2px 10px rgba(0,0,0,0.06); }
+    .field { margin-bottom: 14px; }
+    label { display: block; font-weight: 700; margin-bottom: 6px; font-size: 14px; }
+    input, select, textarea { width: 100%; padding: 11px 12px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 16px; background: #fff; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    button { width: 100%; padding: 14px; border: 0; border-radius: 10px; background: #0f766e; color: #fff; font-size: 17px; font-weight: 700; cursor: pointer; }
+    button:disabled { background: #9ca3af; cursor: not-allowed; }
+    .msg { margin-top: 12px; font-size: 14px; text-align: center; min-height: 20px; }
   </style>
 </head>
 <body>
-  <div class="container">
-    <h1>產線現場報工</h1>
-    <div class="card">
-      <div class="input-group">
+  <div class="wrap">
+    <h1>工廠現場報工</h1>
+    <form class="card" id="reportForm">
+      <div class="field">
         <label for="batch">工單編號 / 批次 *</label>
-        <input id="batch" type="text" placeholder="例如：WO-202612-01">
+        <input id="batch" type="text" required placeholder="例如：WO-20261220-01">
       </div>
 
-      <div class="input-group">
+      <div class="field">
         <label for="station">產線 / 站別 *</label>
         <select id="station">
           <option value="機台 01">機台 01</option>
@@ -38,7 +38,7 @@
         </select>
       </div>
 
-      <div class="input-group">
+      <div class="field">
         <label for="status">目前狀態 *</label>
         <select id="status">
           <option value="待開工">待開工</option>
@@ -48,42 +48,52 @@
         </select>
       </div>
 
-      <div class="row">
-        <div class="input-group">
+      <div class="grid">
+        <div class="field">
           <label for="actualQty">良品數量 (件)</label>
           <input id="actualQty" type="number" min="0" value="0">
         </div>
-        <div class="input-group">
+        <div class="field">
           <label for="defectQty">不良品數量 (件)</label>
           <input id="defectQty" type="number" min="0" value="0">
         </div>
       </div>
 
-      <button class="btn-submit" id="submitBtn" onclick="submitReport()">送出報工</button>
-    </div>
+      <div class="field">
+        <label for="note">備註（選填）</label>
+        <textarea id="note" rows="2" placeholder="異常原因、換模或交接事項"></textarea>
+      </div>
+
+      <button type="submit" id="submitBtn">送出報工</button>
+      <div class="msg" id="msg"></div>
+    </form>
   </div>
 
   <script>
-    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwLozyZdGv1YNWNNd_VyI_0M1vkdaS72QOs39TSUbuDhpxnRQN0jc1yUhFS8zi4_U2h/exec";
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzJqBj1Ksmi3q3Ipnnp88bkhkJC0BFK0ThI6icM8eVfIG849Bk3u0VkuvdcemHUM8Od/exec";
 
-    function submitReport() {
-      const batch = document.getElementById("batch").value.trim();
-      if (!batch) {
-        alert("請輸入工單編號或批次！");
+    document.getElementById("reportForm").addEventListener("submit", function (e) {
+      e.preventDefault();
+      const btn = document.getElementById("submitBtn");
+      const msg = document.getElementById("msg");
+
+      if (!SCRIPT_URL.startsWith("https://script.google.com/macros/s/")) {
+        msg.textContent = "請先填入正確的 Apps Script /exec 網址";
         return;
       }
 
-      const btn = document.getElementById("submitBtn");
       btn.disabled = true;
       btn.textContent = "送出中...";
+      msg.textContent = "";
 
       const payload = {
         type: "report",
-        batch: batch,
+        batch: document.getElementById("batch").value.trim(),
         station: document.getElementById("station").value,
         status: document.getElementById("status").value,
-        actualQty: parseInt(document.getElementById("actualQty").value, 10) || 0,
-        defectQty: parseInt(document.getElementById("defectQty").value, 10) || 0
+        actualQty: Number(document.getElementById("actualQty").value) || 0,
+        defectQty: Number(document.getElementById("defectQty").value) || 0,
+        note: document.getElementById("note").value.trim()
       };
 
       fetch(SCRIPT_URL, {
@@ -93,17 +103,20 @@
         body: JSON.stringify(payload)
       })
       .then(() => {
-        alert("報工成功！已記錄至試算表");
+        msg.textContent = "已送出，請至試算表確認新增列。";
         document.getElementById("batch").value = "";
         document.getElementById("actualQty").value = "0";
         document.getElementById("defectQty").value = "0";
+        document.getElementById("note").value = "";
       })
-      .catch(() => alert("送出失敗，請檢查網路"))
+      .catch(() => {
+        msg.textContent = "送出失敗，請檢查網路或網址。";
+      })
       .finally(() => {
         btn.disabled = false;
         btn.textContent = "送出報工";
       });
-    }
+    });
   </script>
 </body>
 </html>
