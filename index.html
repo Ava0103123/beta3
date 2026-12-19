@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>工廠現場報工</title>
+  <title>產線報工系統</title>
   <style>
     * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
     body { margin: 0; padding: 16px; background: #f3f4f6; color: #111827; }
@@ -13,33 +13,34 @@
     .field { margin-bottom: 14px; }
     label { display: block; font-weight: 700; margin-bottom: 6px; font-size: 14px; }
     input, select, textarea { width: 100%; padding: 11px 12px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 16px; background: #fff; }
+    textarea { resize: vertical; }
     .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-    button { width: 100%; padding: 14px; border: 0; border-radius: 10px; background: #0f766e; color: #fff; font-size: 17px; font-weight: 700; cursor: pointer; }
+    button { width: 100%; padding: 14px; border: 0; border-radius: 10px; background: #2563eb; color: #fff; font-size: 17px; font-weight: 700; cursor: pointer; }
     button:disabled { background: #9ca3af; cursor: not-allowed; }
     .msg { margin-top: 12px; font-size: 14px; text-align: center; min-height: 20px; }
   </style>
 </head>
 <body>
   <div class="wrap">
-    <h1>工廠現場報工</h1>
+    <h1>產線報工系統</h1>
     <form class="card" id="reportForm">
       <div class="field">
-        <label for="batch">工單編號 / 批次 *</label>
+        <label for="batch">工單批次 *</label>
         <input id="batch" type="text" required placeholder="例如：WO-20261220-01">
       </div>
 
       <div class="field">
-        <label for="station">產線 / 站別 *</label>
+        <label for="station">產線/機台 *</label>
         <select id="station">
           <option value="機台 01">機台 01</option>
           <option value="機台 02">機台 02</option>
           <option value="組裝線 A">組裝線 A</option>
-          <option value="品管 / 包裝站">品管 / 包裝站</option>
+          <option value="品管/包裝站">品管/包裝站</option>
         </select>
       </div>
 
       <div class="field">
-        <label for="status">目前狀態 *</label>
+        <label for="status">目前狀況 *</label>
         <select id="status">
           <option value="待開工">待開工</option>
           <option value="製作中">製作中</option>
@@ -50,18 +51,18 @@
 
       <div class="grid">
         <div class="field">
-          <label for="actualQty">良品數量 (件)</label>
+          <label for="actualQty">良品數量</label>
           <input id="actualQty" type="number" min="0" value="0">
         </div>
         <div class="field">
-          <label for="defectQty">不良品數量 (件)</label>
+          <label for="defectQty">不良品數量</label>
           <input id="defectQty" type="number" min="0" value="0">
         </div>
       </div>
 
       <div class="field">
         <label for="note">備註（選填）</label>
-        <textarea id="note" rows="2" placeholder="異常原因、換模或交接事項"></textarea>
+        <textarea id="note" rows="3" placeholder="異常原因、換模、交接事項等"></textarea>
       </div>
 
       <button type="submit" id="submitBtn">送出報工</button>
@@ -70,7 +71,7 @@
   </div>
 
   <script>
-    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwgp7fS520ti2Te_H4UuilQKKDRF-FgM9_FVm_za2KA8PzYdp5k975YTEiBdsRhS-dv/exec";
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxVvN5Uxyonn18op5CHwIuH2P1l7gPI_4x0raCHuxRbB0SJvmbtYUAySYuBpKwp-_7p/exec";
 
     document.getElementById("reportForm").addEventListener("submit", function (e) {
       e.preventDefault();
@@ -78,7 +79,7 @@
       const msg = document.getElementById("msg");
 
       if (!SCRIPT_URL.startsWith("https://script.google.com/macros/s/")) {
-        msg.textContent = "請先填入正確的 Apps Script /exec 網址";
+        msg.textContent = "請先填入正確的 /exec 網址";
         return;
       }
 
@@ -87,7 +88,6 @@
       msg.textContent = "";
 
       const payload = {
-        type: "report",
         batch: document.getElementById("batch").value.trim(),
         station: document.getElementById("station").value,
         status: document.getElementById("status").value,
@@ -103,7 +103,7 @@
         body: JSON.stringify(payload)
       })
       .then(() => {
-        msg.textContent = "已送出，請至試算表確認新增列。";
+        msg.textContent = "已送出，請到試算表確認新增紀錄。";
         document.getElementById("batch").value = "";
         document.getElementById("actualQty").value = "0";
         document.getElementById("defectQty").value = "0";
