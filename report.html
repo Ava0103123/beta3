@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>工廠現場報工系統</title>
+  <style>
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { margin: 0; padding: 16px; background: #f0f2f5; color: #1d1d1f; }
+    .container { max-width: 480px; margin: 0 auto; }
+    h1 { text-align: center; font-size: 22px; margin-bottom: 16px; }
+    .card { background: #fff; border-radius: 12px; padding: 18px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
+    .input-group { margin-bottom: 14px; }
+    label { display: block; font-weight: 700; margin-bottom: 6px; font-size: 15px; }
+    input, select { width: 100%; padding: 12px; border: 1px solid #d2d2d7; border-radius: 8px; font-size: 16px; background: #fff; }
+    .row { display: flex; gap: 12px; }
+    .row > div { flex: 1; }
+    .btn-submit { width: 100%; background: #1e8e3e; color: #fff; border: none; padding: 14px; border-radius: 10px; font-size: 17px; font-weight: 700; cursor: pointer; margin-top: 6px; }
+    .btn-submit:disabled { background: #999; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>產線現場報工</h1>
+    <div class="card">
+      <div class="input-group">
+        <label for="batch">工單編號 / 批次 *</label>
+        <input id="batch" type="text" placeholder="例如：WO-202612-01">
+      </div>
+
+      <div class="input-group">
+        <label for="station">產線 / 站別 *</label>
+        <select id="station">
+          <option value="機台 01">機台 01</option>
+          <option value="機台 02">機台 02</option>
+          <option value="組裝線 A">組裝線 A</option>
+          <option value="品管 / 包裝站">品管 / 包裝站</option>
+        </select>
+      </div>
+
+      <div class="input-group">
+        <label for="status">目前狀態 *</label>
+        <select id="status">
+          <option value="待開工">待開工</option>
+          <option value="製作中">製作中</option>
+          <option value="已完工">已完工</option>
+          <option value="異常停機">異常停機</option>
+        </select>
+      </div>
+
+      <div class="row">
+        <div class="input-group">
+          <label for="actualQty">良品數量 (件)</label>
+          <input id="actualQty" type="number" min="0" value="0">
+        </div>
+        <div class="input-group">
+          <label for="defectQty">不良品數量 (件)</label>
+          <input id="defectQty" type="number" min="0" value="0">
+        </div>
+      </div>
+
+      <button class="btn-submit" id="submitBtn" onclick="submitReport()">送出報工</button>
+    </div>
+  </div>
+
+  <script>
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwLozyZdGv1YNWNNd_VyI_0M1vkdaS72QOs39TSUbuDhpxnRQN0jc1yUhFS8zi4_U2h/exec";
+
+    function submitReport() {
+      const batch = document.getElementById("batch").value.trim();
+      if (!batch) {
+        alert("請輸入工單編號或批次！");
+        return;
+      }
+
+      const btn = document.getElementById("submitBtn");
+      btn.disabled = true;
+      btn.textContent = "送出中...";
+
+      const payload = {
+        type: "report",
+        batch: batch,
+        station: document.getElementById("station").value,
+        status: document.getElementById("status").value,
+        actualQty: parseInt(document.getElementById("actualQty").value, 10) || 0,
+        defectQty: parseInt(document.getElementById("defectQty").value, 10) || 0
+      };
+
+      fetch(SCRIPT_URL, {
+        method: "POST",
+        mode: "no-cors",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(payload)
+      })
+      .then(() => {
+        alert("報工成功！已記錄至試算表");
+        document.getElementById("batch").value = "";
+        document.getElementById("actualQty").value = "0";
+        document.getElementById("defectQty").value = "0";
+      })
+      .catch(() => alert("送出失敗，請檢查網路"))
+      .finally(() => {
+        btn.disabled = false;
+        btn.textContent = "送出報工";
+      });
+    }
+  </script>
+</body>
+</html>
